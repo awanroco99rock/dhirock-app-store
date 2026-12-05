@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dhirock App Store</title>
+<style>
+:root{--bg:#f1f3f4;--card:#fff;--text:#202124;--muted:#5f6368;--green:#01875f;--line:#e0e0e0}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,Arial;background:var(--bg);color:var(--text)}
+.top{position:sticky;top:0;background:#fff;padding:10px 14px;box-shadow:0 1px 3px rgba(0,0,0,.12);z-index:5}
+.search{display:flex;align-items:center;gap:10px;background:#f1f3f4;border-radius:24px;padding:10px 14px}
+.search input{border:0;background:transparent;outline:0;width:100%;font-size:15px}
+.tabs{display:flex;gap:18px;padding:12px 14px 0;background:#fff;border-bottom:1px solid var(--line);overflow:auto}
+.tab{padding:10px 2px;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap;border-bottom:2px solid transparent;cursor:pointer}
+.tab.on{color:var(--green);border-color:var(--green)}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
+.hero{background:linear-gradient(135deg,#0f5132 0%,#01875f 45%,#34a853 100%);color:#fff;border-radius:20px;padding:20px;min-height:170px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-20px;top:-20px;width:140px;height:140px;background:rgba(255,255,255,.10);border-radius:50%}
+.hero h2{margin:8px 0 6px;font-size:26px}.hero p{margin:0;opacity:.94;font-size:13px;max-width:260px;line-height:1.5}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.18);padding:6px 10px;border-radius:999px;font-size:12px}
+.hero .logo{position:absolute;right:18px;bottom:16px;width:74px;height:74px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:14px 4px 10px}
+.sec h3{margin:0;font-size:18px}
+.hscroll{display:flex;gap:12px;overflow:auto;padding-bottom:6px}
+.appcard{min-width:140px;max-width:140px;cursor:pointer;position:relative}
+.icon{width:96px;height:96px;border-radius:22px;object-fit:cover;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.12);background:#eee;display:block}
+.appcard .name{font-size:14px;line-height:1.3;margin-bottom:2px;height:36px;overflow:hidden}
+.appcard .sub{font-size:12px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12px;color:var(--muted)}
+.new{position:absolute;top:6px;left:6px;background:#01875f;color:#fff;font-size:10px;padding:3px 7px;border-radius:999px;font-weight:700}
+.list{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.row{display:flex;gap:14px;padding:14px;align-items:center;border-bottom:1px solid #f1f3f4}
+.row:last-child{border-bottom:0}
+.row .icon{width:64px;height:64px;border-radius:16px;margin:0;flex:0 0 64px;object-fit:cover}
+.row .info{flex:1;min-width:0}.row .name{font-size:15px;font-weight:500;margin-bottom:2px}
+.row .dev{font-size:12px;color:var(--muted);margin-bottom:4px}.row .sub{font-size:12px;color:var(--muted)}
+.install{background:#e6f4ea;color:var(--green);border:0;padding:9px 16px;border-radius:18px;font-weight:700;font-size:13px;cursor:pointer}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 10px;font-size:11px;color:var(--muted)}
+.navitem{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}.navitem.on{color:var(--green)}.navicon{font-size:20px}
+.sp{height:72px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:#fff;width:100%;max-width:900px;border-radius:20px 20px 0 0;padding:18px;max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 4px}.sheet .muted{color:var(--muted);font-size:13px;line-height:1.6}
+.srow{display:flex;gap:12px;margin:14px 0;align-items:center}
+.srow .icon{width:72px;height:72px;border-radius:18px;margin:0;object-fit:cover}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pill{background:#f1f3f4;padding:6px 10px;border-radius:999px;font-size:12px;color:#444}
+.installBig{display:block;width:100%;background:var(--green);color:#fff;border:0;padding:12px;border-radius:20px;font-weight:700;font-size:15px;margin-top:14px}
+.close{background:#f1f3f4;border:0;padding:10px 14px;border-radius:20px;font-weight:700;width:100%}
+.sig{font-family:Georgia,serif;font-size:20px;font-style:italic;color:#444}
+.shots{display:flex;gap:10px;overflow:auto;margin:12px 0}
+.shot{min-width:150px;height:260px;border-radius:14px;padding:12px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.shot .st{font-weight:800;font-size:14px}.shot .sd{font-size:11px;opacity:.92;line-height:1.5}
+.faq details{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.faq summary{font-weight:700;cursor:pointer}.faq p{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="search"><span>🔎</span><input id="q" placeholder="Cari aplikasi..." oninput="filterApps()"></div>
+</div>
+<div class="tabs">
+  <div class="tab on" onclick="setTab(this,'untukmu')">Untuk Anda</div>
+  <div class="tab" onclick="setTab(this,'bisnis')">Aplikasi Bisnis</div>
+  <div class="tab" onclick="setTab(this,'update')">Update</div>
+  <div class="tab" onclick="setTab(this,'bantuan')">Bantuan</div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="badge">Dhirock Studio</div>
+      <h2>Dhirock App Store</h2>
+      <p>Tempat download & update aplikasi WarungKu untuk agen dan warung.</p>
+    </div>
+    <div class="logo">🏪</div>
+  </div>
+
+  <div class="sec"><h3>Rekomendasi untuk Anda</h3></div>
+  <div class="hscroll" id="hscroll">
+    <div class="appcard" onclick="openApp(0)"><span class="new">UPDATE</span><img class="icon" src="img/agen.png"><div class="name">WarungKu Agen</div><div class="sub">Untuk Agen/Grosir</div><div class="meta">4.8 ★ · 7 MB</div></div>
+    <div class="appcard" onclick="openApp(2)"><span class="new">BARU</span><img class="icon" src="img/anggota.png"><div class="name">WarungKu Anggota</div><div class="sub">Untuk Warung/POS</div><div class="meta">4.8 ★ · 8 MB</div></div>
+    <div class="appcard" onclick="openApp(1)"><img class="icon" src="img/agen-tv.png"><div class="name">WarungKu Agen TV</div><div class="sub">Untuk STB/TV</div><div class="meta">4.7 ★ · 7 MB</div></div>
+    <div class="appcard" onclick="openApp(3)"><img class="icon" src="img/web.png"><div class="name">Toko Online Anggota</div><div class="sub">Untuk Browser/Web</div><div class="meta">4.6 ★ · Web</div></div>
+  </div>
+
+  <div class="sec"><h3>Semua aplikasi</h3></div>
+  <div class="list" id="list"></div>
+
+  <div class="sec"><h3>Pembayaran & Aktivasi</h3></div>
+  <div class="list">
+    <div class="row" style="display:block;line-height:1.8;font-size:13px;color:var(--muted)">
+      <b style="color:var(--text)">Pembayaran ke Developer</b><br>
+      E-Wallet: <b>GoPay / DANA</b><br>
+      Nomor: <b id="payNo">085211000407</b><br>
+      Atas nama: <b id="payName">Dhirock Studio Service</b><br>
+      Bank: <b id="payBank">-</b> · Rekening: <b id="payRek">-</b><br>
+      <span style="font-size:12px">Setelah bayar, kirim bukti + nama usaha/HP ke WhatsApp developer untuk aktivasi/update.</span>
+      <div style="margin-top:12px">
+        <img id="qrisImg" src="img/qris.png" alt="QRIS Pembayaran" onclick="bukaQris()" style="width:190px;max-width:100%;border-radius:12px;border:1px solid #e0e0e0;background:#fff;display:block;cursor:pointer" onerror="this.style.display='none';document.getElementById('qrisErr').style.display='block'">
+        <div style="font-size:11px;color:#888;margin-top:6px">Tap gambar QRIS untuk perbesar. Bisa screenshot/bagikan.</div>
+        <div id="qrisErr" style="display:none;font-size:12px;color:#b45309;margin-top:6px">Gambar QRIS belum dimasukkan.</div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="install" onclick="bukaQris()">Lihat QRIS</button>
+        <button class="install" style="background:#fff3e0;color:#b45309" onclick="bagikanQris()">Bagikan QRIS</button>
+        <button class="install" style="background:#e6f4ea;color:#01875f" onclick="hubungiDev()">WhatsApp</button>
+        <button class="install" style="background:#f1f3f4;color:#444" onclick="salinNomor()">Salin Nomor</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec"><h3>FAQ</h3></div>
+  <div class="faq">
+    <details><summary>Bagaimana cara install?</summary><p>Download APK, lalu buka file APK. Jika diminta, izinkan instalasi dari sumber tidak dikenal. Setelah itu app siap dipakai.</p></details>
+    <details><summary>Apakah data hilang saat update?</summary><p>Biasanya tidak, selama package dan tanda tangan APK sama. Tetap lakukan backup sebelum update untuk keamanan.</p></details>
+    <details><summary>Kenapa update tidak otomatis?</summary><p>Karena app di luar Play Store. Update dilakukan manual: developer rilis APK baru, lalu user install versi terbaru.</p></details>
+    <details><summary>Bagaimana cara lapor bug / minta fitur?</summary><p>Gunakan tombol “Kirim Saran / Bug”. Jelaskan masalah, langkah kejadian, dan tipe HP agar cepat diperbaiki.</p></details>
+  </div>
+
+  <div class="sec"><h3>Developer</h3></div>
+  <div class="list"><div class="row" style="display:block;text-align:center;padding:22px"><div class="sig">Dhirock Studio</div><div style="font-size:11px;color:#888;margin-top:4px">Developer</div></div></div>
+  <div class="sp"></div>
+</div>
+
+<div class="bottom">
+  <div class="navitem on" onclick="nav(this,'untukmu')"><div class="navicon">🏠</div>Beranda</div>
+  <div class="navitem" onclick="nav(this,'bisnis')"><div class="navicon">📱</div>Aplikasi</div>
+  <div class="navitem" onclick="nav(this,'update')"><div class="navicon">⬇️</div>Update</div>
+  <div class="navitem" onclick="nav(this,'bantuan')"><div class="navicon">💬</div>Bantuan</div>
+</div>
+
+<div class="modal" id="qrisModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;align-items:center;padding:20px">
+  <div style="background:#fff;border-radius:20px;padding:16px;max-width:420px;width:100%;text-align:center">
+    <h3 style="margin:0 0 10px">QRIS Pembayaran</h3>
+    <img src="img/qris.png" style="width:100%;max-width:320px;border-radius:12px;border:1px solid #eee">
+    <div style="font-size:12px;color:#666;margin:10px 0">Scan QRIS ini untuk bayar. Bisa screenshot halaman ini.</div>
+    <button class="installBig" onclick="bagikanQris()">Bagikan QRIS</button>
+    <div style="height:8px"></div>
+    <button class="close" onclick="document.getElementById('qrisModal').style.display='none'">Tutup</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <div class="srow">
+      <img class="icon" id="mIcon" src="img/agen.png">
+      <div>
+        <h3 id="mName"></h3>
+        <div class="muted" id="mDev">Dhirock Studio</div>
+        <div class="muted" id="mMeta"></div>
+      </div>
+    </div>
+    <div class="pills" id="mPills"></div>
+    <div class="muted" id="mDesc"></div>
+    <div class="muted" id="mVer" style="margin-top:10px"></div>
+    <div class="shots" id="mShots"></div>
+    <div class="muted"><b style="color:#202124">Yang baru:</b><div id="mChangelog" style="margin-top:6px"></div></div>
+    <button class="installBig" id="mBtn" onclick="installApp()">Download (sudah aktivasi)</button>
+    <div style="height:8px"></div>
+    <button class="close" style="background:#e6f4ea;color:#01875f" onclick="beliAktivasi()">Beli / Aktivasi via WhatsApp</button>
+    <div style="height:8px"></div>
+    <button class="close" onclick="kirimSaran()">Kirim Saran / Laporan Bug</button>
+    <div style="height:8px"></div>
+    <button class="close" onclick="closeModal()">Tutup</button>
+  </div>
+</div>
+
+<script>
+const apps=[
+ {name:'WarungKu Agen (HP)',dev:'Dhirock Studio',img:'img/agen.png',rating:'4.8',size:'7 MB',ver:'v1.18 (19)',cat:'Untuk Agen/Grosir',desc:'Aplikasi untuk agen/grosir: kelola warung anggota, produk, pesanan, piutang, QRIS, scan barcode/foto, laporan omzet, kirim update WA.',url:'apk/WarungKu-Agen-UNTUK-AGEN-Terbaru.apk',tags:['HP Android','Offline','Scan Barcode','QRIS'],ch:'• Cek Pembaruan\n• Filter omzet hari/7 hari/30 hari\n• Scan barcode/foto produk\n• Pengingat piutang WA\n• QRIS & rekening',shots:[['#b45309','#7c2d12','Dashboard Agen','Pantau warung, piutang, omzet'],['#0f766e','#134e4a','Scan Produk','Barcode & foto barang'],['#1d4ed8','#1e3a8a','Pesanan','Kirim, bayar, nota WA']]},
+ {name:'WarungKu Agen TV (STB)',dev:'Dhirock Studio',img:'img/agen-tv.png',rating:'4.7',size:'7 MB',ver:'v1.16 (17)',cat:'Untuk Agen/Grosir',desc:'Versi STB/Android TV untuk dashboard agen di layar besar.',url:'apk/WarungKu-Agen-UNTUK-STB-TV-Terbaru.apk',tags:['STB/TV','Dashboard','Offline'],ch:'• Tampilan cocok layar besar\n• Sinkron data agen\n• Pantau pesanan',shots:[['#334155','#0f172a','Tampilan TV','Dashboard lebih besar'],['#b45309','#7c2d12','Pantau Pesanan','Lihat status cepat']]},
+ {name:'WarungKu Anggota (HP)',dev:'Dhirock Studio',img:'img/anggota.png',rating:'4.8',size:'8 MB',ver:'v1.1 (2)',cat:'Untuk Warung/POS',desc:'Aplikasi POS warung + keanggotaan agen. Kasir, stok, scan barcode/foto, QRIS, hutang, laba, belanja ke agen dari dalam app.',url:'apk/WarungKu-Anggota-UNTUK-ANGGOTA-Terbaru.apk',tags:['HP Android','POS','Scan Foto','Keanggotaan'],ch:'• Belanja ke Agen dari dalam app\n• Keanggotaan agen tersimpan\n• POS lengkap scan & QRIS',shots:[['#16a34a','#166534','POS Warung','Kasir cepat & stok'],['#2563eb','#1e40af','Scan Foto','Kenali barang otomatis'],['#ea580c','#9a3412','Belanja Agen','Pesan stok ke agen']]},
+ {name:'Toko Online Anggota (Web)',dev:'Dhirock Studio',img:'img/web.png',rating:'4.6',size:'Web',ver:'Web v1',cat:'Untuk Anggota/Web',desc:'Toko online khusus anggota terdaftar. Bisa dibuka di HP/Windows/browser. Cek status pesanan, checkout WA/cloud.',url:'../UNTUK-ANGGOTA-TokoOnline/index.html',tags:['Web','Browser','Anggota'],ch:'• Login kode anggota\n• Cek status pesanan\n• Checkout WA / cloud',shots:[['#2563eb','#1e40af','Katalog Web','Belanja dari browser'],['#16a34a','#166534','Cek Status','Pantau pesanan']]},
+];
+let current=-1;
+const DEV_WA='6285211000407';
+const DEV_PAY='085211000407';
+function hubungiDev(){ const a=current>=0?apps[current]:null; const nama=a?('Halo Dhirock Studio, saya mau tanya/aktivasi '+a.name+' ('+a.ver+').'):'Halo Dhirock Studio, saya mau tanya soal aplikasi Dhirock App Store.'; window.open('https://wa.me/'+DEV_WA+'?text='+encodeURIComponent(nama),'_blank'); }
+function salinNomor(){ try{navigator.clipboard.writeText(DEV_PAY);}catch(e){} alert('Nomor pembayaran: '+DEV_PAY); }
+function beliAktivasi(){ const a=current>=0?apps[current]:null; const nama=a?('Halo Dhirock Studio, saya mau beli/aktivasi '+a.name+' ('+a.ver+').'):'Halo Dhirock Studio, saya mau beli/aktivasi aplikasi.'; window.open('https://wa.me/'+DEV_WA+'?text='+encodeURIComponent(nama+'\n\nNama usaha:\nNo HP:\nSaya sudah baca alur pembayaran.'),'_blank'); }
+function kirimSaran(){ const a=current>=0?apps[current]:null; const nama=a?('Halo Dhirock Studio, saya mau kirim saran/bug untuk '+a.name+' ('+a.ver+').'):'Halo Dhirock Studio, saya mau kirim saran/bug.'; window.open('https://wa.me/'+DEV_WA+'?text='+encodeURIComponent(nama+'\n\nMasalah/saran:\nLangkah kejadian:\nTipe HP:'),'_blank'); }
+function bagikanStore(){ const txt='Dhirock App Store - download aplikasi WarungKu (Agen/Anggota/POS).'; if(navigator.share){ navigator.share({title:'Dhirock App Store',text:txt}).catch(()=>{}); } else { window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank'); } }
+function bukaQris(){ document.getElementById('qrisModal').style.display='flex'; }
+async function bagikanQris(){
+  try {
+    const img = document.getElementById('qrisImg');
+    const res = await fetch(img.src);
+    const blob = await res.blob();
+    const file = new File([blob], 'qris-dhirock.png', {type: blob.type || 'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:'QRIS Dhirock Studio Service', text:'QRIS pembayaran Dhirock Studio Service'});
+      return;
+    }
+  } catch(e) {}
+  alert('Untuk bayar: buka QRIS lalu screenshot, atau scan langsung dari layar ini.');
+  bukaQris();
+}
+function render(list){
+  document.getElementById('list').innerHTML=list.map((a)=>`
+    <div class="row" onclick="openApp(${a._i})">
+      <img class="icon" src="${a.img}">
+      <div class="info">
+        <div class="name">${a.name}</div>
+        <div class="dev">${a.cat}</div>
+        <div class="sub">${a.rating} ★ · ${a.size} · ${a.ver}</div>
+      </div>
+      <button class="install" onclick="event.stopPropagation();openApp(${a._i})">Lihat</button>
+    </div>`).join('');
+}
+function filterApps(){
+  const q=(document.getElementById('q').value||'').toLowerCase();
+  render(apps.map((a,i)=>({...a,_i:i})).filter(a=>!q||a.name.toLowerCase().includes(q)||a.desc.toLowerCase().includes(q)||a.cat.toLowerCase().includes(q)));
+}
+function setTab(el,t){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); el.classList.add('on');
+  if(t==='bantuan') hubungiDev();
+  if(t==='update') alert('Cek pembaruan: buka Pengaturan di app lalu pilih Cek Pembaruan. Developer merilis APK baru jika ada perbaikan bug.');
+}
+function nav(el,t){ document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('on')); el.classList.add('on'); const tabs=document.querySelectorAll('.tab'); tabs.forEach(x=>x.classList.remove('on')); const map={untukmu:0,bisnis:1,update:2,bantuan:3}; if(tabs[map[t]]) tabs[map[t]].classList.add('on'); if(t==='bantuan') hubungiDev(); }
+function openApp(i){
+  current=i; const a=apps[i];
+  document.getElementById('mIcon').src=a.img;
+  document.getElementById('mName').textContent=a.name; document.getElementById('mMeta').textContent=a.rating+' ★ · '+a.size+' · '+a.cat;
+  document.getElementById('mDesc').textContent=a.desc; document.getElementById('mVer').textContent='Versi: '+a.ver;
+  document.getElementById('mPills').innerHTML=a.tags.map(t=>`<span class="pill">${t}</span>`).join('');
+  document.getElementById('mChangelog').innerText=a.ch;
+  document.getElementById('mShots').innerHTML=(a.shots||[]).map(s=>`<div class="shot" style="background:linear-gradient(180deg,${s[0]},${s[1]})"><div class="st">${s[2]}</div><div class="sd">${s[3]}</div></div>`).join('');
+  document.getElementById('mBtn').textContent=a.url.endsWith('.html')?'Buka':'Download (sudah aktivasi)';
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function installApp(){
+  if(current<0) return; const a=apps[current];
+  if(a.url.startsWith('apk/')){
+    const ok = confirm('Download hanya untuk yang sudah aktivasi/pembayaran. Lanjutkan download?');
+    if(!ok){ beliAktivasi(); return; }
+    alert('Demo lokal: di versi online, link ini akan download APK terbaru setelah aktivasi.');
+    location.href=a.url;
+  } else { location.href=a.url; }
+}
+filterApps();
+</script>
+</body>
+</html>
